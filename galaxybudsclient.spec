@@ -39,6 +39,10 @@ sed -i 's/"rollForward": "latestPatch"/"rollForward": "latestFeature"/' global.j
 find . -maxdepth 3 -type f \( -name '*.csproj' -o -name '*.props' -o -name '*.targets' \) \
     -exec sed -i 's/>net11\.0</>net10.0</g; s/"net11\.0"/"net10.0"/g' {} +
 
+# Downgrade EF Core 11.x package references to 10.0.0 for net10.0 compatibility
+find . -maxdepth 3 -type f \( -name '*.csproj' -o -name '*.props' \) \
+    -exec sed -i -E 's/(Microsoft\.EntityFrameworkCore\.[^"<>"]+["\x27][^>]*Version=["\x27])11\.[0-9]+\.[0-9]+(-[^"\x27]+)?/\110.0.0/g' {} +
+
 %build
 dotnet restore \
        -r linux-x64 \
