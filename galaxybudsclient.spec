@@ -32,6 +32,10 @@ and much more...
 %prep
 %autosetup -n GalaxyBudsClient-%{version}
 
+# Align global.json with the Fedora-packaged .NET 10 SDK (10.0.x)
+sed -i 's/"version": "11.0.100"/"version": "10.0.100"/' global.json
+sed -i 's/"rollForward": "latestPatch"/"rollForward": "latestFeature"/' global.json
+
 %build
 dotnet restore \
        -r linux-x64 \
