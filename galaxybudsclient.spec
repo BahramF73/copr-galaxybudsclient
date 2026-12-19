@@ -10,7 +10,7 @@ License:        GPL-3.0-only
 URL:            https://github.com/timschneeb/GalaxyBudsClient
 Source0:        %{url}/archive/refs/tags/%{version}.tar.gz
 
-BuildRequires:  dotnet-sdk-10.0
+BuildRequires:  dotnet-sdk-11.0
 
 ExclusiveArch:  x86_64
 
@@ -32,27 +32,14 @@ and much more...
 %prep
 %autosetup -n GalaxyBudsClient-%{version}
 
-# Align global.json and TargetFramework with Fedora 45's .NET 10 SDK (10.0.115)
-sed -i 's/"version": "11.0.100"/"version": "10.0.100"/' global.json
-sed -i 's/"rollForward": "latestPatch"/"rollForward": "latestFeature"/' global.json
-
-find . -maxdepth 3 -type f \( -name '*.csproj' -o -name '*.props' -o -name '*.targets' \) \
-    -exec sed -i 's/>net11\.0</>net10.0</g; s/"net11\.0"/"net10.0"/g' {} +
-
-# Downgrade EF Core 11.x package references to 10.0.0 for net10.0 compatibility
-find . -maxdepth 3 -type f \( -name '*.csproj' -o -name '*.props' \) \
-    -exec sed -i -E 's/(Microsoft\.EntityFrameworkCore\.[^"<>"]+["\x27][^>]*Version=["\x27])11\.[0-9]+\.[0-9]+(-[^"\x27]+)?/\110.0.0/g' {} +
-
 %build
 dotnet restore \
        -r linux-x64 \
-       -p:TargetFramework=net10.0 \
        --configfile GalaxyBudsClient/nuget.config \
        GalaxyBudsClient/GalaxyBudsClient.csproj
 
 dotnet publish \
        -r linux-x64 \
-       -f net10.0 \
        -o bin_linux64 \
        -c Release \
        -p:PublishSingleFile=true \
