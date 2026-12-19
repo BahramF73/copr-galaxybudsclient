@@ -32,18 +32,23 @@ and much more...
 %prep
 %autosetup -n GalaxyBudsClient-%{version}
 
-# Align global.json with the Fedora-packaged .NET 10 SDK (10.0.x)
+# Align global.json and TargetFramework with Fedora 45's .NET 10 SDK (10.0.115)
 sed -i 's/"version": "11.0.100"/"version": "10.0.100"/' global.json
 sed -i 's/"rollForward": "latestPatch"/"rollForward": "latestFeature"/' global.json
+
+find . -maxdepth 3 -type f \( -name '*.csproj' -o -name '*.props' -o -name '*.targets' \) \
+    -exec sed -i 's/>net11\.0</>net10.0</g; s/"net11\.0"/"net10.0"/g' {} +
 
 %build
 dotnet restore \
        -r linux-x64 \
+       -p:TargetFramework=net10.0 \
        --configfile GalaxyBudsClient/nuget.config \
        GalaxyBudsClient/GalaxyBudsClient.csproj
 
 dotnet publish \
        -r linux-x64 \
+       -f net10.0 \
        -o bin_linux64 \
        -c Release \
        -p:PublishSingleFile=true \
